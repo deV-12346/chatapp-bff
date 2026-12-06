@@ -8,6 +8,7 @@ import { CookieOptions, Response } from "express";
 import { ConfigService } from "@nestjs/config";
 import { GoogleLoginDto } from "./dto/google-login-user.dto";
 import { NodeMailerService } from "../nodemailer/nodemodule.service";
+import { cookieOptions } from "src/utils/cookie.options";
 @Injectable()
 export class AuthService {
     constructor(
@@ -62,11 +63,7 @@ export class AuthService {
         if(!accessToken || !refreshToken){
             throw new BadRequestException('Something went wrong while generating tokens')
         }
-        const options:CookieOptions = {
-            httpOnly:true,
-            secure: false,
-            sameSite: "lax"
-        }
+        const options = cookieOptions()
         await user.update({
             refreshToken
         })
@@ -104,10 +101,7 @@ export class AuthService {
             if(!accessToken || !refreshToken){
             throw new BadRequestException('Something went wrong while generating tokens')
             }
-            const options = {
-               httpOnly:true,
-               secure:true
-            }
+            const options = cookieOptions()
             await user.update({
             refreshToken
              })
@@ -123,26 +117,23 @@ export class AuthService {
         }
     }
     async decodeRefrehToken(refreshToken:string){
-       const {u_id} = await this.jwtService.decode(refreshToken)
-        if (!u_id) return null
-       return u_id
+       const payload = refreshToken ? this.jwtService.decode(refreshToken) : null
+       return payload?.u_id ?? null
     }
-    async logout(refreshToken,res:Response){
+    async logout(refreshToken:string,res:Response){
         try {
-            const u_id = await  this.decodeRefrehToken(refreshToken)
-            const user = await this.userModel.findOne({
-                where:{u_id}
-            })
-            if(!user){
-                throw new NotFoundException('User not found')
+            const u_id = await this.decodeRefrehToken(refreshToken)
+            if(u_id){
+                const user = await this.userModel.findOne({
+                    where:{u_id}
+                })
+                if(user){
+                    await user.update({
+                        refreshToken:null
+                    })
+                }
             }
-            await user.update({
-                refreshToken:null
-            })
-            const options = {
-                httpOnly:true,
-                secure:true
-            }
+            const options = cookieOptions()
             res.clearCookie('accessToken',options)
             res.clearCookie('refreshToken',options)
             return {

@@ -4,6 +4,7 @@ import { LoginDto } from "./dto/Login.dto";
 import type { Request, Response } from "express";
 import { AuthGuard } from "@nestjs/passport";
 import { GoogleGuard } from "src/guards/google.guard";
+import { cookieOptions, frontendUrl } from "src/utils/cookie.options";
 
 @Controller('auth')
 export class AuthController {
@@ -37,13 +38,10 @@ export class AuthController {
     @UseGuards(GoogleGuard)
     googleAuthCallback(@Req() req: Request, @Res() res: Response) {
         const {accessToken,refreshToken,user} = req.user as any
-        const options = {
-            httpOnly:true,
-            secure:true
-        }
+        const options = cookieOptions()
         res.cookie("accessToken",accessToken,options)
         res.cookie('refreshToken',refreshToken,options)
         console.log("login success with google")
-        return res.redirect('http://localhost:3000/')
+        return res.redirect(`${frontendUrl()}/`)
     }
 }
