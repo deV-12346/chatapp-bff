@@ -55,7 +55,8 @@ export class UserService {
         });
       }
       await this.redisService.getClient().lpush(email,otp,'ex',200)
-      await this.nodeMailerService.sendOTP(email,otp)
+      // TEMP: email disabled (Render free plan blocks SMTP). Re-enable with an HTTP email API.
+      // await this.nodeMailerService.sendOTP(email,otp)
       return {
           success: true,
           message: 'Otp sent successfully',

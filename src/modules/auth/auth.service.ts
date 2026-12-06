@@ -69,7 +69,8 @@ export class AuthService {
         })
         res.cookie('accessToken',accessToken,options)
         res.cookie('refreshToken',refreshToken,options)
-        await  this.nodemailerService.WelcomeMsg(email,user.dataValues.username)
+        // TEMP: email disabled (Render free plan blocks SMTP). Re-enable with an HTTP email API.
+        // await  this.nodemailerService.WelcomeMsg(email,user.dataValues.username)
         return {
             success:true,
             // message:"Login Success",
@@ -174,7 +175,8 @@ export class AuthService {
       await existingUser.update({
         refreshToken
       })
-      await  this.nodemailerService.WelcomeMsg(email,username)
+      // TEMP: email disabled (Render free plan blocks SMTP). Re-enable with an HTTP email API.
+      // await  this.nodemailerService.WelcomeMsg(email,username)
       return {
         accessToken,
         refreshToken,
