@@ -1,12 +1,10 @@
-import { Body, Controller, Get, Post, Req, UploadedFile, UseFilters, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
 import { GroupService } from "./group-chat.service";
 import { AuthGuard } from "@nestjs/passport";
 import { CreateGroup } from "./dto/createGroup.dto";
 import type { Request } from "express";
 import { FileInterceptor, MulterModule } from "@nestjs/platform-express";
 import { multerConfig } from "src/config/multer.config";
-import { GroupChatExceptionFilter } from "./filters/groupchat.filter";
-@UseFilters(GroupChatExceptionFilter)
 @Controller("group")
 export class GroupChatController {
     constructor(
