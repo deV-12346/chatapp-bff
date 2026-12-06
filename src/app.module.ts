@@ -18,14 +18,24 @@ import { NotificationModule } from './modules/notification/notification.module';
     }),
     SequelizeModule.forRoot({
       dialect: 'postgres',
-      // uri:process.env.DB_URL,
-      database: process.env.DB_DATABASE,
-      password: process.env.DB_PASSWORD,
-      username: process.env.DB_USERNAME,
-      port: Number(process.env.DB_PORT),
-      host: process.env.DB_HOST,
+      // Hosted DB (Neon etc.): set DB_URL. Otherwise fall back to the
+      // separate DB_* variables for local development.
+      ...(process.env.DB_URL
+        ? {
+            uri: process.env.DB_URL,
+            dialectOptions: { ssl: { require: true } },
+          }
+        : {
+            database: process.env.DB_DATABASE,
+            password: process.env.DB_PASSWORD,
+            username: process.env.DB_USERNAME,
+            port: Number(process.env.DB_PORT),
+            host: process.env.DB_HOST,
+          }),
       autoLoadModels: true,
-      // synchronize:true
+      // Set DB_SYNC=true once to create any missing tables (never alters
+      // or drops existing ones), then remove it.
+      synchronize: process.env.DB_SYNC === 'true',
     }),
     UserModule,
     AuthModule,
